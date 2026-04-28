@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario — Ingeniería Industrial</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --card: #181c24;
+    --border: #252a35;
+    --accent: #e8c547;
+    --accent2: #4fc8e8;
+    --accent3: #e87a4f;
+    --text: #e8eaf0;
+    --muted: #7a8299;
+    --success: #4fe8a0;
+    --danger: #e84f4f;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+  }
+
+  /* Anti-screenshot overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 8px,
+      rgba(255,255,255,0.015) 8px,
+      rgba(255,255,255,0.015) 9px
+    );
+    z-index: 9999;
+  }
+
+  canvas#watermark {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.04;
+  }
+
+  /* ===== INTRO SCREEN ===== */
+  #intro-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at 30% 20%, rgba(232,197,71,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(79,200,232,0.06) 0%, transparent 50%);
+  }
+
+  .intro-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    border: 1px solid rgba(232,197,71,0.3);
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 32px;
+  }
+
+  .intro-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    text-align: center;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text) 0%, rgba(232,197,71,0.8) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .intro-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+  }
+
+  .intro-stats {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    text-align: center;
+    min-width: 110px;
+  }
+
+  .stat-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.8rem;
+    color: var(--accent);
+    font-weight: 600;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .intro-rules {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    max-width: 500px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+
+  .intro-rules h3 {
+    font-size: 0.85rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .intro-rules li {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-left: 16px;
+    position: relative;
+    list-style: none;
+    line-height: 1.5;
+  }
+
+  .intro-rules li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .name-input-wrap {
+    max-width: 400px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+
+  .name-input-wrap label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .name-input-wrap input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    padding: 14px 18px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .name-input-wrap input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-start {
+    background: var(--accent);
+    color: #0a0c10;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 16px 48px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-start:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen {
+    display: none;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  .quiz-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,12,16,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .q-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .q-counter span { color: var(--accent); font-weight: 600; }
+
+  .progress-bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+    max-width: 300px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .timer-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    min-width: 120px;
+  }
+
+  .timer-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .timer-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  #timer-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    transition: color 0.3s;
+  }
+
+  .timer-ring {
+    width: 44px;
+    height: 44px;
+    position: relative;
+  }
+
+  .timer-ring svg {
+    transform: rotate(-90deg);
+    width: 44px;
+    height: 44px;
+  }
+
+  .timer-ring circle {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  .ring-bg { stroke: var(--border); }
+  #ring-progress { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+
+  .score-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--success);
+    background: rgba(79,232,160,0.1);
+    border: 1px solid rgba(79,232,160,0.25);
+    border-radius: 100px;
+    padding: 4px 12px;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .quiz-body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .topic-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic-tag::before {
+    content: '';
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  .difficulty-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    border-radius: 100px;
+    padding: 3px 10px;
+    margin-left: 10px;
+  }
+
+  .diff-easy { color: var(--success); background: rgba(79,232,160,0.1); border: 1px solid rgba(79,232,160,0.2); }
+  .diff-medium { color: var(--accent); background: rgba(232,197,71,0.1); border: 1px solid rgba(232,197,71,0.2); }
+  .diff-hard { color: var(--accent3); background: rgba(232,122,79,0.1); border: 1px solid rgba(232,122,79,0.2); }
+
+  .question-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+    line-height: 1.5;
+    margin-bottom: 36px;
+    color: var(--text);
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s, transform 0.1s;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: rgba(232,197,71,0.5);
+    background: rgba(232,197,71,0.05);
+    transform: translateX(3px);
+  }
+
+  .option-btn:disabled { cursor: default; transform: none; }
+
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.selected { border-color: var(--accent); background: rgba(232,197,71,0.07); }
+  .option-btn.selected .option-letter { background: var(--accent); border-color: var(--accent); color: #0a0c10; }
+
+  .option-btn.correct { border-color: var(--success); background: rgba(79,232,160,0.08); }
+  .option-btn.correct .option-letter { background: var(--success); border-color: var(--success); color: #0a0c10; }
+
+  .option-btn.wrong { border-color: var(--danger); background: rgba(232,79,79,0.08); }
+  .option-btn.wrong .option-letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  .feedback-bar {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity 0.3s;
+    min-height: 50px;
+  }
+
+  .feedback-bar.show { opacity: 1; }
+  .feedback-bar.fb-correct { background: rgba(79,232,160,0.1); border: 1px solid rgba(79,232,160,0.3); color: var(--success); }
+  .feedback-bar.fb-wrong { background: rgba(232,79,79,0.08); border: 1px solid rgba(232,79,79,0.25); color: #f08080; }
+  .feedback-bar.fb-timeout { background: rgba(232,197,71,0.07); border: 1px solid rgba(232,197,71,0.2); color: var(--accent); }
+
+  .timeout-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,12,16,0.85);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .timeout-overlay.show { display: flex; }
+
+  .timeout-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent3);
+  }
+
+  .timeout-sub {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== RESULTS SCREEN ===== */
+  #results-screen {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 60px 24px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,197,71,0.08) 0%, transparent 60%);
+  }
+
+  .result-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .result-score-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin: 0 auto 32px;
+    position: relative;
+    background: var(--card);
+    box-shadow: 0 0 60px rgba(232,197,71,0.15);
+  }
+
+  .result-score-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .result-score-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 4px;
+  }
+
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-bottom: 12px;
+  }
+
+  .result-subtitle {
+    font-size: 0.95rem;
+    color: var(--muted);
+    max-width: 420px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  .result-breakdown {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .breakdown-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    min-width: 120px;
+  }
+
+  .breakdown-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .breakdown-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn-restart {
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--accent);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 13px 36px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-restart:hover { background: rgba(232,197,71,0.08); }
+
+  .topic-breakdown-list {
+    max-width: 560px;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 36px;
+  }
+
+  .topic-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+
+  .topic-row:last-child { border-bottom: none; }
+  .topic-name { flex: 1; color: var(--muted); }
+  .topic-score-bar { width: 100px; height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .topic-score-fill { height: 100%; background: var(--accent); border-radius: 100px; }
+  .topic-frac { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--text); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-in { animation: fadeIn 0.4s ease forwards; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .pulse { animation: pulse 1s infinite; }
+
+  @media (max-width: 560px) {
+    .quiz-header { flex-wrap: wrap; gap: 10px; }
+    .progress-bar-wrap { order: 3; width: 100%; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="watermark"></canvas>
+
+<!-- ===== INTRO ===== -->
+<div id="intro-screen">
+  <div class="intro-badge">Universidad · Ingeniería Industrial</div>
+  <h1 class="intro-title">Evaluación de<br>Conocimientos</h1>
+  <p class="intro-subtitle">Cuestionario de 40 preguntas para estudiantes de 5.º y 6.º semestre, basado en los planes de estudio de la UNAL, Universidad de los Andes, Javeriana y EIA.</p>
+
+  <div class="intro-stats">
+    <div class="stat-box">
+      <span class="stat-num">40</span>
+      <span class="stat-label">Preguntas</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">~30s</span>
+      <span class="stat-label">Por pregunta</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">5.0</span>
+      <span class="stat-label">Nota máxima</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">8</span>
+      <span class="stat-label">Temas</span>
+    </div>
+  </div>
+
+  <div class="intro-rules">
+    <h3>Instrucciones</h3>
+    <ul>
+      <li>Cada pregunta tiene un tiempo límite según su dificultad.</li>
+      <li>Al expirar el tiempo, la pregunta avanza automáticamente.</li>
+      <li>No se puede copiar texto ni tomar capturas de pantalla.</li>
+      <li>Al finalizar verás tu calificación detallada por tema.</li>
+    </ul>
+  </div>
+
+  <div class="name-input-wrap">
+    <label for="student-name">Tu nombre</label>
+    <input type="text" id="student-name" placeholder="Ingresa tu nombre completo" autocomplete="off" spellcheck="false">
+  </div>
+
+  <button class="btn-start" onclick="startQuiz()">Iniciar evaluación →</button>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="quiz-screen">
+  <div class="quiz-header">
+    <div class="q-counter">Pregunta <span id="q-num">1</span> / 40</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <div class="timer-display">
+      <div class="timer-ring">
+        <svg viewBox="0 0 44 44">
+          <circle class="ring-bg" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="0"/>
+          <circle id="ring-progress" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="0"/>
+        </svg>
+      </div>
+      <div id="timer-text">30</div>
+    </div>
+    <div class="score-pill" id="score-pill">✓ 0</div>
+  </div>
+
+  <div class="quiz-body" id="quiz-body">
+    <!-- Injected by JS -->
+  </div>
+</div>
+
+<!-- ===== TIMEOUT OVERLAY ===== -->
+<div class="timeout-overlay" id="timeout-overlay">
+  <div class="timeout-text">⏱ Tiempo agotado</div>
+  <div class="timeout-sub">Pasando a la siguiente pregunta…</div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div id="results-screen">
+  <div class="result-badge">Evaluación completada</div>
+  <div class="result-score-circle">
+    <div class="result-score-num" id="result-nota">—</div>
+    <div class="result-score-label">Nota / 5.0</div>
+  </div>
+  <h2 class="result-title" id="result-title">—</h2>
+  <p class="result-subtitle" id="result-sub">—</p>
+  <div class="result-breakdown">
+    <div class="breakdown-card">
+      <span class="breakdown-num" id="r-correct" style="color:var(--success)">—</span>
+      <span class="breakdown-label">Correctas</span>
+    </div>
+    <div class="breakdown-card">
+      <span class="breakdown-num" id="r-wrong" style="color:var(--danger)">—</span>
+      <span class="breakdown-label">Incorrectas</span>
+    </div>
+    <div class="breakdown-card">
+      <span class="breakdown-num" id="r-skipped" style="color:var(--muted)">—</span>
+      <span class="breakdown-label">Sin responder</span>
+    </div>
+  </div>
+  <div class="topic-breakdown-list" id="topic-breakdown"></div>
+  <button class="btn-restart" onclick="restartQuiz()">↺ Reiniciar evaluación</button>
+</div>
+
+<script>
+// ===== ANTI-COPY / ANTI-SCREENSHOT =====
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  // Block PrintScreen, Ctrl+P, Ctrl+S, F12, Ctrl+Shift+I, Ctrl+U
+  if (e.key === 'PrintScreen') { e.preventDefault(); blackFlash(); }
+  if ((e.ctrlKey || e.metaKey) && ['p','s','u','a'].includes(e.key.toLowerCase())) e.preventDefault();
+  if (e.key === 'F12') e.preventDefault();
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c'].includes(e.key.toLowerCase())) e.preventDefault();
+});
+
+function blackFlash() {
+  const d = document.createElement('div');
+  Object.assign(d.style, { position:'fixed',inset:'0',background:'#000',zIndex:'99999',transition:'opacity 0.5s' });
+  document.body.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 500); }, 200);
+}
+
+// Watermark canvas
+const wc = document.getElementById('watermark');
+function drawWatermark() {
+  const ctx = wc.getContext('2d');
+  wc.width = window.innerWidth; wc.height = window.innerHeight;
+  ctx.clearRect(0,0,wc.width,wc.height);
+  ctx.font = '13px IBM Plex Mono, monospace';
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  const name = document.getElementById('student-name')?.value || 'EVALUACIÓN';
+  const txt = `PROPIEDAD INTELECTUAL — ${name.toUpperCase()} — NO REPRODUCIR`;
+  ctx.save(); ctx.translate(wc.width/2, wc.height/2); ctx.rotate(-Math.PI/6);
+  for (let y = -wc.height; y < wc.height*1.5; y += 90) {
+    for (let x = -wc.width; x < wc.width*1.5; x += 300) {
+      ctx.fillText(txt, x, y);
+    }
+  }
+  ctx.restore();
+}
+window.addEventListener('resize', drawWatermark);
+drawWatermark();
+
+// ===== QUESTIONS DATA =====
+const questions = [
+  // --- INVESTIGACIÓN DE OPERACIONES ---
+  { topic: "Investigación de Operaciones", difficulty: "easy", time: 25,
+    q: "¿Cuál es el objetivo principal de la Investigación de Operaciones en una empresa industrial?",
+    opts: ["Maximizar las utilidades del área contable", "Optimizar la toma de decisiones mediante modelos matemáticos", "Reducir el personal operativo al mínimo", "Controlar los inventarios de materia prima"],
+    ans: 1 },
+  { topic: "Investigación de Operaciones", difficulty: "medium", time: 35,
+    q: "En un modelo de programación lineal, la región factible es el conjunto de soluciones que:",
+    opts: ["Maximizan la función objetivo sin restricciones", "Satisfacen todas las restricciones del problema simultáneamente", "Solo satisfacen las restricciones de no negatividad", "Minimizan los costos de producción independientemente"],
+    ans: 1 },
+  { topic: "Investigación de Operaciones", difficulty: "medium", time: 35,
+    q: "El método PERT/CPM se utiliza principalmente para:",
+    opts: ["Controlar la calidad estadística del proceso", "Planificar y controlar proyectos con actividades interdependientes", "Modelar sistemas de inventario con demanda probabilística", "Optimizar rutas de distribución en redes viales"],
+    ans: 1 },
+  { topic: "Investigación de Operaciones", difficulty: "hard", time: 45,
+    q: "En la teoría de colas con modelo M/M/1, la notación M/M/1 significa respectivamente:",
+    opts: ["Multi-servidor, multi-cola, una prioridad", "Llegadas Markovianas, servicio Markoviano, un servidor", "Media mínima, media máxima, un ciclo", "Modelo mixto, modelo mixto, una fase"],
+    ans: 1 },
+  { topic: "Investigación de Operaciones", difficulty: "hard", time: 45,
+    q: "¿Qué representa la función dual en un problema de programación lineal?",
+    opts: ["La solución gráfica del problema original", "Un problema complementario que evalúa los precios sombra de los recursos", "El conjunto de variables básicas factibles", "La representación inversa de la función objetivo"],
+    ans: 1 },
+
+  // --- GESTIÓN DE PRODUCCIÓN Y OPERACIONES ---
+  { topic: "Gestión de Producción", difficulty: "easy", time: 25,
+    q: "El sistema de producción just-in-time (JIT), desarrollado por Toyota, tiene como principio central:",
+    opts: ["Producir grandes lotes para aprovechar economías de escala", "Producir únicamente lo necesario, en el momento necesario y en la cantidad necesaria", "Mantener grandes inventarios de seguridad ante variaciones de demanda", "Automatizar completamente la línea de producción"],
+    ans: 1 },
+  { topic: "Gestión de Producción", difficulty: "medium", time: 35,
+    q: "El tiempo de ciclo (Takt Time) en una línea de producción se define como:",
+    opts: ["El tiempo total de fabricación de un producto completo", "La relación entre el tiempo disponible de producción y la demanda del cliente", "El tiempo que tarda una máquina en completar su operación", "La diferencia entre el tiempo de proceso y el tiempo de espera"],
+    ans: 1 },
+  { topic: "Gestión de Producción", difficulty: "medium", time: 35,
+    q: "¿Cuál de los siguientes NO es un tipo de desperdicio (muda) según la filosofía Lean Manufacturing?",
+    opts: ["Sobreproducción", "Transporte innecesario", "Capacitación del personal", "Inventario en exceso"],
+    ans: 2 },
+  { topic: "Gestión de Producción", difficulty: "hard", time: 50,
+    q: "En la planeación de requerimientos de materiales (MRP), el plan maestro de producción (MPS) actúa como:",
+    opts: ["El resultado final del sistema MRP", "La entrada principal que define qué se va a producir, cuánto y cuándo", "La lista de materiales actualizada del producto", "El registro de inventarios disponibles en planta"],
+    ans: 1 },
+  { topic: "Gestión de Producción", difficulty: "hard", time: 50,
+    q: "El concepto de 'Cuello de botella' en la Teoría de Restricciones (TOC) de Goldratt hace referencia a:",
+    opts: ["El proceso con mayor capacidad disponible en el sistema", "El recurso cuya capacidad limita el throughput total del sistema", "El inventario acumulado entre dos procesos consecutivos", "El proveedor con menor tiempo de entrega en la cadena"],
+    ans: 1 },
+
+  // --- CONTROL DE CALIDAD ---
+  { topic: "Control de Calidad", difficulty: "easy", time: 20,
+    q: "Las cartas de control de Shewhart se usan principalmente para:",
+    opts: ["Calcular el costo de no calidad en un proceso", "Monitorear si un proceso productivo está bajo control estadístico", "Determinar el tamaño óptimo del lote de producción", "Clasificar defectos según su frecuencia relativa"],
+    ans: 1 },
+  { topic: "Control de Calidad", difficulty: "easy", time: 20,
+    q: "El diagrama de Pareto en control de calidad aplica el principio:",
+    opts: ["El 100% de los defectos son causados por todos los factores por igual", "El 80% de los problemas proviene del 20% de las causas", "El 50% de los costos de calidad corresponde a prevención", "El 90% de los defectos son detectados en inspección final"],
+    ans: 1 },
+  { topic: "Control de Calidad", difficulty: "medium", time: 35,
+    q: "La norma ISO 9001:2015 se basa en un enfoque de:",
+    opts: ["Inspección al final del proceso productivo únicamente", "Gestión por procesos con pensamiento basado en riesgos", "Control estadístico exclusivo de variables cuantitativas", "Reducción de costos a través de despidos programados"],
+    ans: 1 },
+  { topic: "Control de Calidad", difficulty: "medium", time: 40,
+    q: "En un estudio de capacidad de proceso, un índice Cpk mayor a 1.33 indica que el proceso:",
+    opts: ["Está fuera de control y requiere ajuste inmediato", "Es adecuadamente capaz y centrado dentro de las especificaciones", "Tiene una variabilidad excesivamente alta", "Solo cumple el límite inferior de especificación"],
+    ans: 1 },
+  { topic: "Control de Calidad", difficulty: "hard", time: 50,
+    q: "La metodología Seis Sigma busca reducir defectos hasta alcanzar:",
+    opts: ["Menos de 1 defecto por cada 100 unidades producidas", "3.4 defectos por millón de oportunidades (DPMO)", "Un nivel de calidad del 99% en todos los procesos", "Cero defectos absolutos sin variabilidad"],
+    ans: 1 },
+
+  // --- ERGONOMÍA Y SALUD OCUPACIONAL ---
+  { topic: "Ergonomía y SST", difficulty: "easy", time: 20,
+    q: "Según el Sistema General de Riesgos Laborales de Colombia (Ley 1562 de 2012), un accidente de trabajo es:",
+    opts: ["Cualquier lesión ocurrida dentro de las instalaciones de la empresa", "Todo suceso repentino que sobrevenga por causa o con ocasión del trabajo", "Solo los eventos que generan incapacidad permanente del trabajador", "Las enfermedades crónicas derivadas de hábitos del empleado"],
+    ans: 1 },
+  { topic: "Ergonomía y SST", difficulty: "easy", time: 25,
+    q: "La matriz de identificación de peligros y valoración de riesgos (IPVR) en Colombia se rige por la norma:",
+    opts: ["NTC-ISO 14001", "GTC 45", "NTC-OHSAS 18001", "ISO 45001"],
+    ans: 1 },
+  { topic: "Ergonomía y SST", difficulty: "medium", time: 35,
+    q: "El método RULA (Rapid Upper Limb Assessment) evalúa principalmente:",
+    opts: ["Los factores de riesgo psicosocial en el ambiente laboral", "La carga postural y el riesgo de trastornos musculoesqueléticos en miembros superiores", "El nivel de ruido y vibración en puestos de trabajo industriales", "La iluminación y temperatura del puesto de trabajo"],
+    ans: 1 },
+  { topic: "Ergonomía y SST", difficulty: "medium", time: 40,
+    q: "En la jerarquía de controles de riesgo (NIOSH), ¿cuál es la medida más efectiva?",
+    opts: ["Uso de equipos de protección personal (EPP)", "Señalización y advertencias administrativas", "Eliminación del peligro en la fuente", "Sustitución por un agente menos peligroso"],
+    ans: 2 },
+  { topic: "Ergonomía y SST", difficulty: "hard", time: 45,
+    q: "El Sistema de Gestión de Seguridad y Salud en el Trabajo (SG-SST) en Colombia está reglamentado principalmente por el:",
+    opts: ["Decreto 1295 de 1994 exclusivamente", "Decreto 1072 de 2015 y la Resolución 0312 de 2019", "Código Sustantivo del Trabajo artículo 56", "Ley 100 de 1993 sobre seguridad social"],
+    ans: 1 },
+
+  // --- LOGÍSTICA Y CADENA DE SUMINISTRO ---
+  { topic: "Logística y Cadena de Suministro", difficulty: "easy", time: 25,
+    q: "El modelo EOQ (Economic Order Quantity) o cantidad económica de pedido, determina:",
+    opts: ["El tiempo óptimo entre inspecciones de calidad", "La cantidad de pedido que minimiza los costos totales de inventario", "El número de proveedores necesarios para la cadena de suministro", "El costo de oportunidad del capital inmovilizado"],
+    ans: 1 },
+  { topic: "Logística y Cadena de Suministro", difficulty: "medium", time: 35,
+    q: "El efecto Bullwhip (látigo) en la cadena de suministro describe el fenómeno en que:",
+    opts: ["Los precios aumentan progresivamente hacia el consumidor final", "Las variaciones en la demanda del cliente final se amplifican conforme se retrocede en la cadena", "Los proveedores reducen su capacidad ante aumentos de demanda", "El inventario de producto terminado crece de forma descontrolada"],
+    ans: 1 },
+  { topic: "Logística y Cadena de Suministro", difficulty: "medium", time: 40,
+    q: "La técnica ABC de clasificación de inventarios clasifica los artículos según:",
+    opts: ["Su peso físico y volumen de almacenamiento", "Su valor de uso (precio × demanda) para priorizar la gestión", "El proveedor del que provienen y sus condiciones de crédito", "El color y empaque para facilitar la identificación visual"],
+    ans: 1 },
+  { topic: "Logística y Cadena de Suministro", difficulty: "hard", time: 50,
+    q: "En la logística de distribución, el problema del agente viajero (TSP) busca:",
+    opts: ["Determinar la cantidad óptima a enviar a cada cliente", "Encontrar la ruta más corta que visita todos los nodos exactamente una vez y regresa al origen", "Minimizar el número de vehículos necesarios en la flota", "Maximizar la capacidad de carga por ruta de distribución"],
+    ans: 1 },
+  { topic: "Logística y Cadena de Suministro", difficulty: "hard", time: 50,
+    q: "El concepto de 'cross-docking' en centros de distribución implica:",
+    opts: ["Almacenar mercancía en racks de doble profundidad", "Transferir productos directamente del proveedor al transporte de salida sin almacenamiento prolongado", "Cruzar inventarios entre dos almacenes de la misma empresa", "Gestionar devoluciones de clientes en tiempo real"],
+    ans: 1 },
+
+  // --- GESTIÓN DE PROYECTOS E INGENIERÍA ECONÓMICA ---
+  { topic: "Ingeniería Económica", difficulty: "easy", time: 25,
+    q: "La Tasa Interna de Retorno (TIR) de un proyecto es la tasa que hace que el Valor Presente Neto (VPN) sea:",
+    opts: ["Máximo y positivo", "Igual a cero", "Igual al costo inicial de inversión", "Mayor que la TMAR establecida"],
+    ans: 1 },
+  { topic: "Ingeniería Económica", difficulty: "medium", time: 35,
+    q: "En evaluación de proyectos, la TMAR (Tasa Mínima Atractiva de Retorno) representa:",
+    opts: ["La tasa máxima de impuesto sobre la renta aplicable al proyecto", "La tasa mínima que debe superar un proyecto para ser económicamente viable", "El porcentaje de financiamiento bancario requerido", "La inflación promedio proyectada del período de análisis"],
+    ans: 1 },
+  { topic: "Ingeniería Económica", difficulty: "medium", time: 40,
+    q: "El método CAUE (Costo Anual Uniforme Equivalente) es especialmente útil para:",
+    opts: ["Comparar proyectos de igual vida útil con distintas inversiones", "Comparar alternativas con vidas útiles diferentes reduciendo al mismo período anual", "Calcular la depreciación acelerada de activos productivos", "Determinar el punto de equilibrio financiero de una empresa"],
+    ans: 1 },
+  { topic: "Ingeniería Económica", difficulty: "hard", time: 50,
+    q: "En análisis de reemplazo de equipos, el 'defensor' y el 'retador' se comparan considerando que el costo del defensor debe incluir:",
+    opts: ["Solo los costos de mantenimiento futuros proyectados", "El valor de mercado actual como inversión (costo de oportunidad) más costos futuros", "El valor en libros contables y la depreciación acumulada", "El precio de compra original sin considerar su valor actual"],
+    ans: 1 },
+
+  // --- ESTADÍSTICA APLICADA ---
+  { topic: "Estadística Aplicada", difficulty: "easy", time: 20,
+    q: "En estadística, la varianza es una medida de:",
+    opts: ["Tendencia central de los datos", "Dispersión o variabilidad de los datos respecto a su media", "La asimetría de la distribución de datos", "La frecuencia relativa de cada valor observado"],
+    ans: 1 },
+  { topic: "Estadística Aplicada", difficulty: "easy", time: 25,
+    q: "Una distribución normal estándar tiene media y desviación estándar de:",
+    opts: ["Media = 1, desviación = 0", "Media = 0, desviación = 1", "Media = 0.5, desviación = 0.5", "Media = 100, desviación = 15"],
+    ans: 1 },
+  { topic: "Estadística Aplicada", difficulty: "medium", time: 35,
+    q: "Una prueba de hipótesis con nivel de significancia α = 0.05 implica que:",
+    opts: ["Se acepta la hipótesis nula con 95% de certeza absoluta", "La probabilidad de cometer un error tipo I (rechazar H₀ siendo verdadera) es del 5%", "El 5% de los datos se excluyen del análisis como valores atípicos", "La potencia de la prueba es del 95%"],
+    ans: 1 },
+  { topic: "Estadística Aplicada", difficulty: "medium", time: 40,
+    q: "El coeficiente de correlación de Pearson (r) toma valores entre:",
+    opts: ["0 y 1, indicando solo correlación positiva", "-1 y 1, donde -1 es correlación negativa perfecta y 1 es positiva perfecta", "-∞ y +∞ dependiendo del tamaño de la muestra", "0 y 100 expresado como porcentaje"],
+    ans: 1 },
+  { topic: "Estadística Aplicada", difficulty: "hard", time: 50,
+    q: "En un diseño de experimentos factorial 2³, el número total de tratamientos en el diseño completo es:",
+    opts: ["6", "3", "8", "16"],
+    ans: 2 },
+
+  // --- GESTIÓN AMBIENTAL Y PRODUCCIÓN SOSTENIBLE ---
+  { topic: "Gestión Ambiental", difficulty: "easy", time: 20,
+    q: "La norma ISO 14001 trata sobre:",
+    opts: ["Sistemas de gestión de la calidad del producto", "Sistemas de gestión ambiental en organizaciones", "Gestión de la seguridad de la información", "Responsabilidad social empresarial"],
+    ans: 1 },
+  { topic: "Gestión Ambiental", difficulty: "medium", time: 35,
+    q: "El Análisis de Ciclo de Vida (ACV) de un producto evalúa los impactos ambientales:",
+    opts: ["Solo durante la etapa de fabricación en planta", "Desde la extracción de materias primas hasta la disposición final ('de la cuna a la tumba')", "Únicamente durante el uso y consumo del producto", "Durante el transporte y distribución del producto"],
+    ans: 1 },
+  { topic: "Gestión Ambiental", difficulty: "hard", time: 45,
+    q: "La Economía Circular, como modelo opuesto a la economía lineal, propone:",
+    opts: ["Reducir la producción industrial al mínimo necesario para subsistir", "Mantener los productos, componentes y materiales en uso el mayor tiempo posible mediante reparación, reutilización y reciclaje", "Exportar los residuos industriales a países con menor regulación ambiental", "Incrementar el uso de materias primas vírgenes para garantizar calidad"],
+    ans: 1 },
+
+  // --- SIMULACIÓN Y MODELADO ---
+  { topic: "Simulación de Sistemas", difficulty: "medium", time: 35,
+    q: "La simulación de Monte Carlo en ingeniería industrial se utiliza principalmente para:",
+    opts: ["Simular el comportamiento de máquinas CNC en planta", "Modelar sistemas con variables aleatorias para analizar resultados bajo incertidumbre", "Crear maquetas físicas de procesos productivos a escala", "Programar controladores lógicos programables (PLC)"],
+    ans: 1 },
+  { topic: "Simulación de Sistemas", difficulty: "hard", time: 50,
+    q: "En simulación de eventos discretos, la variable de estado del sistema cambia:",
+    opts: ["Continuamente a lo largo del tiempo de forma diferencial", "Únicamente en instantes específicos de tiempo asociados a eventos", "Según una distribución normal estándar en cada paso", "De forma determinista siguiendo ecuaciones predefinidas"],
+    ans: 1 },
+
+  // --- PLANEACIÓN ESTRATÉGICA ---
+  { topic: "Planeación Estratégica", difficulty: "easy", time: 25,
+    q: "La matriz DOFA (SWOT) analiza los factores:",
+    opts: ["Decisión, Objetivos, Funciones, Actividades", "Debilidades, Oportunidades, Fortalezas, Amenazas", "Demanda, Oferta, Factores, Análisis", "Diseño, Operación, Fabricación, Ajuste"],
+    ans: 1 },
+  { topic: "Planeación Estratégica", difficulty: "medium", time: 35,
+    q: "El Balanced Scorecard (Cuadro de Mando Integral) de Kaplan y Norton evalúa la organización desde cuatro perspectivas. ¿Cuál de las siguientes NO es una de ellas?",
+    opts: ["Perspectiva financiera", "Perspectiva de clientes", "Perspectiva de proveedores externos", "Perspectiva de aprendizaje y crecimiento"],
+    ans: 2 },
+  { topic: "Planeación Estratégica", difficulty: "hard", time: 50,
+    q: "En el modelo de las 5 fuerzas de Porter, la 'amenaza de productos sustitutos' en la industria manufacturera colombiana se intensifica cuando:",
+    opts: ["Los competidores directos reducen sus precios de venta", "Existen alternativas que satisfacen la misma necesidad con mejor relación precio-desempeño", "Los proveedores de materias primas aumentan sus precios", "El gobierno eleva los aranceles a productos importados"],
+    ans: 1 },
+];
+
+// ===== STATE =====
+let currentQ = 0;
+let score = 0;
+let answers = new Array(40).fill(null); // null = skipped, false = wrong, true = correct
+let timerInterval = null;
+let timeLeft = 0;
+let transitioning = false;
+
+const CIRCUMFERENCE = 2 * Math.PI * 18; // r=18
+
+function startQuiz() {
+  const name = document.getElementById('student-name').value.trim();
+  if (!name) { alert('Por favor ingresa tu nombre para continuar.'); return; }
+  drawWatermark();
+  document.getElementById('intro-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  currentQ = 0; score = 0;
+  answers = new Array(40).fill(null);
+  showQuestion(0);
+}
+
+function showQuestion(index) {
+  transitioning = false;
+  clearInterval(timerInterval);
+  const q = questions[index];
+  const body = document.getElementById('quiz-body');
+
+  // Update header
+  document.getElementById('q-num').textContent = index + 1;
+  document.getElementById('progress-fill').style.width = `${((index) / 40) * 100}%`;
+  document.getElementById('score-pill').textContent = `✓ ${score}`;
+
+  const diffMap = { easy: ['Fácil', 'diff-easy'], medium: ['Medio', 'diff-medium'], hard: ['Difícil', 'diff-hard'] };
+  const [diffLabel, diffClass] = diffMap[q.difficulty];
+
+  body.innerHTML = `
+    <div class="animate-in">
+      <div class="topic-tag">
+        ${q.topic}
+        <span class="difficulty-tag ${diffClass}">${diffLabel}</span>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="options-grid" id="options-grid">
+        ${q.opts.map((opt, i) => `
+          <button class="option-btn" id="opt-${i}" onclick="selectOption(${i})">
+            <div class="option-letter">${String.fromCharCode(65+i)}</div>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback-bar" id="feedback-bar"></div>
+    </div>
+  `;
+
+  // Start timer
+  timeLeft = q.time;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const q = questions[currentQ];
+  const pct = timeLeft / q.time;
+  const offset = CIRCUMFERENCE * (1 - pct);
+  const ring = document.getElementById('ring-progress');
+  const timerText = document.getElementById('timer-text');
+  if (!ring || !timerText) return;
+  ring.style.strokeDashoffset = offset;
+  timerText.textContent = timeLeft;
+  if (pct > 0.5) { ring.style.stroke = 'var(--accent)'; timerText.style.color = 'var(--accent)'; }
+  else if (pct > 0.25) { ring.style.stroke = 'var(--accent3)'; timerText.style.color = 'var(--accent3)'; }
+  else { ring.style.stroke = 'var(--danger)'; timerText.style.color = 'var(--danger)'; }
+}
+
+function selectOption(idx) {
+  if (transitioning) return;
+  transitioning = true;
+  clearInterval(timerInterval);
+  const q = questions[currentQ];
+  const correct = idx === q.ans;
+  answers[currentQ] = correct;
+  if (correct) score++;
+
+  // Disable all buttons
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    if (i === idx && !correct) btn.classList.add('wrong');
+    if (i === idx && correct) btn.classList.add('selected');
+  });
+
+  const fb = document.getElementById('feedback-bar');
+  if (fb) {
+    fb.classList.add('show');
+    if (correct) {
+      fb.classList.add('fb-correct');
+      fb.textContent = '✓ Respuesta correcta.';
+    } else {
+      fb.classList.add('fb-wrong');
+      fb.textContent = `✗ Incorrecto. La respuesta correcta era: ${String.fromCharCode(65+q.ans)}) ${q.opts[q.ans]}`;
+    }
+  }
+
+  setTimeout(() => nextQuestion(), 2200);
+}
+
+function handleTimeout() {
+  if (transitioning) return;
+  transitioning = true;
+  answers[currentQ] = null; // skipped
+
+  // Show all options greyed, highlight correct
+  const q = questions[currentQ];
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+  });
+
+  const overlay = document.getElementById('timeout-overlay');
+  overlay.classList.add('show');
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    nextQuestion();
+  }, 1800);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResults();
+  } else {
+    showQuestion(currentQ);
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('results-screen');
+  rs.style.display = 'flex';
+
+  const total = questions.length;
+  const correct = answers.filter(a => a === true).length;
+  const wrong = answers.filter(a => a === false).length;
+  const skipped = answers.filter(a => a === null).length;
+  const nota = ((correct / total) * 5).toFixed(1);
+
+  document.getElementById('result-nota').textContent = nota;
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-skipped').textContent = skipped;
+
+  let title, sub;
+  if (nota >= 4.5) { title = '¡Excelente desempeño!'; sub = 'Dominas los conceptos fundamentales de Ingeniería Industrial. Sigue así.'; }
+  else if (nota >= 3.5) { title = 'Buen resultado'; sub = 'Tienes una base sólida. Refuerza los temas con menor puntaje para avanzar.'; }
+  else if (nota >= 3.0) { title = 'Aprobado'; sub = 'Alcanzaste el mínimo aprobatorio. Te recomendamos profundizar en los temas débiles.'; }
+  else { title = 'Necesitas reforzar'; sub = 'No alcanzaste el mínimo. Revisa los temas de investigación de operaciones, calidad y logística.'; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub;
+
+  // Topic breakdown
+  const topicMap = {};
+  questions.forEach((q, i) => {
+    if (!topicMap[q.topic]) topicMap[q.topic] = { correct: 0, total: 0 };
+    topicMap[q.topic].total++;
+    if (answers[i] === true) topicMap[q.topic].correct++;
+  });
+
+  const tbEl = document.getElementById('topic-breakdown');
+  tbEl.innerHTML = Object.entries(topicMap).map(([topic, data]) => {
+    const pct = Math.round((data.correct / data.total) * 100);
+    return `<div class="topic-row">
+      <span class="topic-name">${topic}</span>
+      <div class="topic-score-bar"><div class="topic-score-fill" style="width:${pct}%"></div></div>
+      <span class="topic-frac">${data.correct}/${data.total}</span>
+    </div>`;
+  }).join('');
+
+  // Update progress bar to 100%
+  document.getElementById('progress-fill') && (document.getElementById('progress-fill').style.width = '100%');
+  drawWatermark();
+}
+
+function restartQuiz() {
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('intro-screen').style.display = 'flex';
+}
+// ================== NIVEL UNIVERSIDAD (FIX macOS) ==================
+const MAX_VIOLATIONS = 2;
+let violations = 0;
+let examLocked = false;
+let blockLayer = null;
+
+let examStartedAt = Date.now();
+let lastBlurTime = 0;
+let showingAlert = false;
+const GRACE_PERIOD = 3000; // 3 segundos iniciales
+const BLUR_TOLERANCE = 1000; // 1 segundo
+
+// ---------- BLOQUEO VISUAL ----------
+function showBlock(color = '#000') {
+  if (blockLayer) return;
+  blockLayer = document.createElement('div');
+  Object.assign(blockLayer.style, {
+    position: 'fixed',
+    inset: 0,
+    background: color,
+    zIndex: 999999,
+    pointerEvents: 'none'
+  });
+  document.body.appendChild(blockLayer);
+}
+
+function hideBlock() {
+  if (!examLocked && blockLayer) {
+    blockLayer.remove();
+    blockLayer = null;
+  }
+}
+
+// ---------- ALERTA CONTROLADA ----------
+function institutionalAlert(msg) {
+  showingAlert = true;
+  alert(msg);
+  setTimeout(() => showingAlert = false, 300);
+}
+
+// ---------- REGISTRO DE INFRACCIÓN ----------
+function registerViolation(reason) {
+  const now = Date.now();
+
+  // Período de gracia inicial
+  if (now - examStartedAt < GRACE_PERIOD) return;
+
+  if (showingAlert || examLocked) return;
+
+  violations++;
+  showBlock('#000');
+
+  if (violations >= MAX_VIOLATIONS) {
+    lockExam(reason);
+  } else {
+    institutionalAlert(
+      'Advertencia institucional:\n\n' +
+      'Se detectó una acción no permitida.\n' +
+      'Si vuelve a ocurrir, el examen será finalizado.'
+    );
+    setTimeout(hideBlock, 600);
+  }
+}
+
+// ---------- BLOQUEO DEFINITIVO ----------
+function lockExam(reason) {
+  examLocked = true;
+  showBlock('#000');
+
+  document.body.innerHTML = `
+    <div style="
+      color:white;
+      font-family:system-ui;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:100vh;
+      text-align:center;
+      padding:40px;
+    ">
+      <div>
+        <h1>Examen finalizado</h1>
+        <p>Se detectaron acciones que infringen las condiciones de la evaluación.</p>
+        <p><strong>Motivo:</strong> ${reason}</p>
+        <p>Este intento ha sido registrado como inválido.</p>
+      </div>
+    </div>
+  `;
+}
+
+// ---------- FULLSCREEN ----------
+function forceFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement &&
+      Date.now() - examStartedAt > GRACE_PERIOD) {
+    registerViolation('Salida de pantalla completa');
+  }
+});
+
+// ---------- EVENTOS CONTROLADOS ----------
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    lastBlurTime = Date.now();
+  } else {
+    const delta = Date.now() - lastBlurTime;
+    if (delta > BLUR_TOLERANCE) {
+      registerViolation('Cambio de pestaña o ventana');
+    }
+  }
+});
+
+window.addEventListener('blur', () => {
+  lastBlurTime = Date.now();
+});
+
+window.addEventListener('focus', () => {
+  const delta = Date.now() - lastBlurTime;
+  if (delta > BLUR_TOLERANCE) {
+    registerViolation('Pérdida prolongada de foco');
+  }
+});
+
+// ---------- CAPTURAS ----------
+document.addEventListener('keyup', e => {
+  if (e.key === 'PrintScreen') {
+    registerViolation('Captura de pantalla');
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.shiftKey) {
+    registerViolation('Atajo de captura detectado');
+  }
+});
+
+// ---------- COPIAR ----------
+['copy','cut','paste','contextmenu'].forEach(ev => {
+  document.addEventListener(ev, e => {
+    e.preventDefault();
+    registerViolation('Intento de copiar contenido');
+  });
+});
+
+// ---------- ACTIVACIÓN ----------
+window.addEventListener('load', () => {
+  examStartedAt = Date.now();
+  forceFullscreen();
+});
+
+// Refuerzo fullscreen
+setInterval(() => {
+  if (!examLocked) forceFullscreen();
+}, 2000);
+</script>
+</body>
+</html>
